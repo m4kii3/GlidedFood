@@ -1,0 +1,458 @@
+import React, { useState, useEffect } from 'react';
+import { Candy, Soup, Utensils, X, Search, Sparkles } from 'lucide-react';
+
+// --- Data: 25 Menus ---
+const recipesData = [
+    {
+        id: 1,
+        name: "ลมหายใจมังกรเพลิง (แกงเผ็ดเป็ดย่าง)",
+        desc: "แกงสีแดงฉานดั่งเปลวเพลิง รสชาติร้อนแรงพร้อมเนื้อเป็ดย่างหอมกรุ่น",
+        ingredients: ["เป็ดย่าง 300g", "พริกแกงเผ็ด 2 ช้อนโต๊ะ", "กะทิ 2 ถ้วย", "มะเขือเทศราชินี 1/2 ถ้วย", "สับปะรด 1/2 ถ้วย", "ใบโหระพา", "น้ำปลา/น้ำตาลปี๊บ"],
+        steps: ["เคี่ยวหัวกะทิกับพริกแกงจนแตกมัน", "ใส่เป็ดย่างลงไปผัดให้เข้าเนื้อ", "เติมหางกะทิ ปรุงรสด้วยน้ำปลา น้ำตาลปี๊บ", "ใส่มะเขือเทศ สับปะรด รอจนเดือด", "โรยโหระพา ปิดไฟ พร้อมเสิร์ฟ"],
+        type: "Main Dish",
+        difficulty: "Hard"
+    },
+    {
+        id: 2,
+        name: "น้ำตาฟีนิกซ์ (ต้มยำกุ้งน้ำข้น)",
+        desc: "ซุปสีส้มทอง รสจัดจ้าน เปรี้ยวเผ็ดร้อน ดั่งน้ำตาแห่งการเกิดใหม่",
+        ingredients: ["กุ้งแม่น้ำ 4 ตัว", "เครื่องต้มยำ (ข่า ตะไคร้ ใบมะกรูด)", "พริกเผา 2 ช้อนโต๊ะ", "นมข้นจืด 1/2 ถ้วย", "เห็ดฟาง", "มะนาว/น้ำปลา/พริกขี้หนู"],
+        steps: ["ต้มน้ำให้เดือด ใส่เครื่องต้มยำ", "ใส่กุ้งและเห็ดฟาง ต้มจนกุ้งสุก", "ใส่นมข้นจืดและพริกเผา", "ปิดไฟ ปรุงรสด้วยมะนาว น้ำปลา พริกขี้หนู"],
+        type: "Soup",
+        difficulty: "Medium"
+    },
+    {
+        id: 3,
+        name: "เกราะทองคำโกเลม (หมูกรอบ)",
+        desc: "หมูสามชั้นทอดจนหนังพองกรอบดั่งเกราะทองคำ เคี้ยวเพลินหยุดไม่อยู่",
+        ingredients: ["หมูสามชั้น 500g", "เกลือ 1 ช้อนชา", "น้ำส้มสายชู 1 ช้อนโต๊ะ", "น้ำมันสำหรับทอด"],
+        steps: ["ต้มหมูสามชั้นให้สุก จิ้มหนังให้ทั่ว", "ทาเกลือและน้ำส้มสายชูที่หนัง ผึ่งให้แห้ง", "ทอดในน้ำมันร้อนจัดจนหนังฟูเหลืองกรอบ", "หั่นเป็นชิ้นพอดีคำ"],
+        type: "Main Dish",
+        difficulty: "Hard"
+    },
+    {
+        id: 4,
+        name: "มนตราแห่งพงไพร (ผัดผักรวมมิตร)",
+        desc: "ผักหลากสีสันผัดน้ำมันหอย กรอบอร่อย เพิ่มพลังชีวิต",
+        ingredients: ["คะน้า", "แครอท", "เห็ดหอม", "ข้าวโพดอ่อน", "ซอสหอยนางรม 2 ช้อนโต๊ะ", "กระเทียมสับ"],
+        steps: ["ลวกผักแข็ง (แครอท, ข้าวโพด) พักไว้", "เจียวกระเทียมให้หอม ใส่ผักทั้งหมดลงผัด", "ปรุงรสด้วยซอสหอยนางรม เร่งไฟแรง ผัดเร็วๆ", "ตักใส่จาน"],
+        type: "Side Dish",
+        difficulty: "Easy"
+    },
+    {
+        id: 5,
+        name: "ดาบอัศวินดำ (สเต็กเนื้อพริกไทยดำ)",
+        desc: "เนื้อย่างชุ่มฉ่ำ ราดซอสพริกไทยดำเข้มข้น ดุดัน",
+        ingredients: ["เนื้อสันนอก 200g", "พริกไทยดำป่น", "ซอสปรุงรส", "เนยสด", "หอมใหญ่สับ"],
+        steps: ["หมักเนื้อด้วยเกลือ พริกไทย", "ย่างเนื้อในกระทะร้อนตามความสุกที่ชอบ พักเนื้อไว้", "ผัดหอมใหญ่กับเนย ใส่ซอสพริกไทยดำ", "ราดซอสลงบนเนื้อ"],
+        type: "Main Dish",
+        difficulty: "Medium"
+    },
+    {
+        id: 6,
+        name: "ไข่มุกจันทรา (บัวลอยไข่หวาน)",
+        desc: "แป้งนุ่มหนึบในน้ำกะทิหอมหวาน พร้อมไข่หวานสีนวลตาดั่งดวงจันทร์",
+        ingredients: ["แป้งข้าวเหนียว 1 ถ้วย", "กะทิ 2 ถ้วย", "น้ำตาลมะพร้าว", "ไข่ไก่", "เผือก/ฟักทองนึ่ง (ผสมสี)"],
+        steps: ["นวดแป้งกับเผือก/ฟักทอง ปั้นเป็นก้อนกลม", "ต้มแป้งให้สุก (ลอยขึ้นมา)", "ต้มกะทิกับน้ำตาลมะพร้าว ตอกไข่ใส่ รอจนไข่สุกหวาน", "ใส่เม็ดบัวลอยลงไป"],
+        type: "Dessert",
+        difficulty: "Medium"
+    },
+    {
+        id: 7,
+        name: "ขุมทรัพย์ใต้สมุทร (ห่อหมกทะเล)",
+        desc: "อาหารทะเลนานาชนิด ซ่อนอยู่ในเครื่องแกงรสเข้มข้น หอมใบตอง",
+        ingredients: ["กุ้ง/หมึก/ปลา", "พริกแกงเผ็ด", "กะทิ", "ไข่ไก่", "ใบโหระพา", "กะหล่ำปลีซอย"],
+        steps: ["ผสมพริกแกง กะทิ ไข่ไก่ คนให้เข้ากัน", "ใส่เนื้อสัตว์และผัก", "ห่อใบตอง หรือใส่ถ้วย นึ่ง 15-20 นาที", "ราดหัวกะทิแต่งหน้า"],
+        type: "Main Dish",
+        difficulty: "Hard"
+    },
+    {
+        id: 8,
+        name: "ปีกนางฟ้า (ปีกไก่ทอดน้ำปลา)",
+        desc: "ปีกไก่สีเหลืองทอง กรอบนอกนุ่มใน หอมกลิ่นน้ำปลาชั้นดี",
+        ingredients: ["ปีกกลางไก่ 500g", "น้ำปลาอย่างดี 3 ช้อนโต๊ะ", "พริกไทยป่น", "แป้งทอดกรอบ"],
+        steps: ["หมักไก่กับน้ำปลา พริกไทย 30 นาที", "คลุกแป้งทอดกรอบบางๆ", "ทอดในน้ำมันท่วม ไฟกลางจนเหลืองกรอบ", "สะเด็ดน้ำมัน"],
+        type: "Appetizer",
+        difficulty: "Easy"
+    },
+    {
+        id: 9,
+        name: "โลหิตมาร (น้ำพริกอ่อง)",
+        desc: "เครื่องจิ้มสีแดงสด รสเปรี้ยวเค็มหวาน ทานคู่ผักสดเพื่อล้างพิษ",
+        ingredients: ["หมูสับ 200g", "พริกแกงแดง", "มะเขือเทศราชินี 10 ลูก", "น้ำตาล/น้ำปลา", "ผักสดเคียง"],
+        steps: ["ผัดพริกแกงให้หอม ใส่หมูสับผัดจนสุก", "ใส่มะเขือเทศ ผัดจนมะเขือเทศนิ่มแตกตัว", "ปรุงรส ชิมให้ได้สามรส", "เสิร์ฟพร้อมผักสด"],
+        type: "Dip",
+        difficulty: "Medium"
+    },
+    {
+        id: 10,
+        name: "เส้นไหมทองคำ (ฝอยทอง)",
+        desc: "ขนมหวานตระกูลทอง เส้นเล็กละเอียดดุจเส้นไหม ถักทอด้วยความหวาน",
+        ingredients: ["ไข่แดงเป็ด 10 ฟอง", "น้ำเชื่อมเข้มข้น (น้ำตาล+น้ำลอยดอกมะลิ)"],
+        steps: ["แยกไข่แดง ตีให้เข้ากัน กรองด้วยผ้าขาวบาง", "ตั้งน้ำเชื่อมให้เดือดเป็นฟอง", "โรยไข่ผ่านกรวยเป็นวนรอบๆ", "สุกแล้วช้อนขึ้นพัก"],
+        type: "Dessert",
+        difficulty: "Hard"
+    },
+    {
+        id: 11,
+        name: "ดวงตาบาซิลิสก์ (ผัดกะเพราไข่เยี่ยวม้า)",
+        desc: "ไข่เยี่ยวม้าทอดกรอบ ราดด้วยซอสกะเพรารสเผ็ดร้อน สะกดทุกสายตา",
+        ingredients: ["ไข่เยี่ยวม้า 2 ฟอง", "หมูสับ 100g", "ใบกะเพรา", "พริก/กระเทียม", "ซอสปรุงรส"],
+        steps: ["ทอดไข่เยี่ยวม้าให้ผิวด้านนอกกรอบ พักไว้", "ผัดพริกกระเทียมและหมูสับ", "ปรุงรส ใส่ใบกะเพรา", "ราดบนไข่เยี่ยวม้า โรยกะเพรากรอบ"],
+        type: "Main Dish",
+        difficulty: "Medium"
+    },
+    {
+        id: 12,
+        name: "ผกาอำพราง (ช่อม่วง)",
+        desc: "อาหารว่างโบราณ รูปทรงดอกไม้สีม่วงงดงาม ไส้รสกลมกล่อม",
+        ingredients: ["แป้งข้าวจ้าว/แป้งท้าวยายม่อม", "น้ำดอกอัญชัน", "หมูสับผัดไส้เค็มหวาน"],
+        steps: ["กวนแป้งกับน้ำอัญชันจนร่อนไม่ติดกระทะ", "ปั้นแป้งห่อไส้ จับจีบเป็นรูปดอกไม้", "นึ่ง 5-7 นาที", "ทานคู่กระเทียมเจียว"],
+        type: "Appetizer",
+        difficulty: "Hard"
+    },
+    {
+        id: 13,
+        name: "คลื่นสมุทรคลั่ง (ปลากะพงทอดน้ำปลา)",
+        desc: "ปลาตัวใหญ่ทอดกรอบ ราดซอสน้ำปลาเค็มหวาน กลมกล่อม",
+        ingredients: ["ปลากะพง 1 ตัว", "น้ำปลา", "น้ำตาลปี๊บ", "ยำมะม่วง (เครื่องเคียง)"],
+        steps: ["ทอดปลาให้เหลืองกรอบ", "เคี่ยวน้ำปลาและน้ำตาลให้เหนียวข้น", "ราดตัวปลา", "เสิร์ฟพร้อมยำมะม่วง"],
+        type: "Main Dish",
+        difficulty: "Medium"
+    },
+    {
+        id: 14,
+        name: "ทับทิมสยาม (ทับทิมกรอบ)",
+        desc: "อัญมณีสีแดงสด กรอบนอกนุ่มใน ลอยในกะทิหอมควันเทียน",
+        ingredients: ["แห้วหั่นเต๋า", "แป้งมัน", "สีผสมอาหารสีแดง", "กะทิอบควันเทียน", "น้ำเชื่อม"],
+        steps: ["คลุกแห้วกับสีแดง แล้วคลุกแป้งมันให้ทั่ว", "ต้มในน้ำเดือดจนลอย ตักแช่น้ำเย็น", "ราดกะทิและใส่น้ำแข็ง"],
+        type: "Dessert",
+        difficulty: "Medium"
+    },
+    {
+        id: 15,
+        name: "วงกตสีเขียว (แกงเขียวหวานลูกชิ้นปลากราย)",
+        desc: "แกงกะทิสีเขียวมรกต พร้อมลูกชิ้นปลาเหนียวหนึบ",
+        ingredients: ["ลูกชิ้นปลากราย 300g", "พริกแกงเขียวหวาน", "กะทิ", "มะเขือเปราะ", "ใบโหระพา"],
+        steps: ["ผัดพริกแกงกับหัวกะทิ", "ใส่ลูกชิ้นปลากราย (ต้มสุกก่อนได้)", "เติมหางกะทิ ปรุงรส", "ใส่มะเขือเปราะ รอสุก ใส่โหระพา"],
+        type: "Main Dish",
+        difficulty: "Medium"
+    },
+    {
+        id: 16,
+        name: "กรงเล็บพยัคฆ์ (เสือร้องไห้)",
+        desc: "เนื้อติดมันย่างถ่าน หอมกลิ่นควัน จิ้มแจ่วรสเด็ด",
+        ingredients: ["เนื้อติดมัน (Brisket)", "ซอสหมัก (น้ำปลา/ซอสหอย)", "น้ำจิ้มแจ่ว"],
+        steps: ["หมักเนื้อ 1-2 ชม.", "ย่างเตาถ่านไฟแรงให้ผิวนอกเกรียม ด้านในฉ่ำ", "หั่นชิ้นพอดีคำ จิ้มแจ่ว"],
+        type: "Appetizer",
+        difficulty: "Easy"
+    },
+    {
+        id: 17,
+        name: "หมอกยามเช้า (โจ๊กหมูเด้ง)",
+        desc: "ข้าวต้มเนื้อเนียนละเอียดดั่งปุยเมฆ พร้อมหมูเด้งนุ่มลิ้น",
+        ingredients: ["ปลายข้าวหอมมะลิ", "หมูสับปรุงรส", "ขิงซอย/ต้นหอม", "ไข่ลวก"],
+        steps: ["ต้มปลายข้าวกับน้ำซุปจนเละเป็นโจ๊ก", "ปั้นหมูเด้งใส่ลงไปต้มจนสุก", "ตักใส่ชาม ตอกไข่ลวก โรยขิงและต้นหอม"],
+        type: "Breakfast",
+        difficulty: "Medium"
+    },
+    {
+        id: 18,
+        name: "ศิลาอาถรรพ์ (ไข่ลูกเขย)",
+        desc: "ไข่ต้มทอดจนผิวสีทอง ราดซอสมะขามเปรี้ยวหวาน",
+        ingredients: ["ไข่ต้ม 4 ฟอง", "น้ำมะขามเปียก", "น้ำตาลปี๊บ", "น้ำปลา", "หอมเจียว/พริกแห้งทอด"],
+        steps: ["ทอดไข่ต้มให้ผิวเหลืองทอง ผ่าครึ่ง", "เคี่ยวน้ำมะขาม น้ำตาล น้ำปลา ให้ข้นเหนียว", "ราดบนไข่ โรยหอมเจียวและพริกทอด"],
+        type: "Side Dish",
+        difficulty: "Easy"
+    },
+    {
+        id: 19,
+        name: "ขวานยักษ์ (ขาหมูเยอรมัน/ทอด)",
+        desc: "ขาหมูชิ้นโต ทอดจนหนังกรอบ เนื้อในนุ่มชุ่มฉ่ำ",
+        ingredients: ["ขาหมูเผา 1 ขา", "เกลือ/สมุนไพรต้ม", "น้ำมันทอด", "น้ำจิ้มซีฟู้ด"],
+        steps: ["ต้มขาหมูให้เปื่อยพอประมาณ", "จิ้มหนัง ผึ่งให้แห้งสนิท", "ทอดไฟแรงให้หนังกรอบกริ๊บ", "ทานคู่มันบดหรือน้ำจิ้ม"],
+        type: "Main Dish",
+        difficulty: "Hard"
+    },
+    {
+        id: 20,
+        name: "ละอองดาว (ข้าวตังหน้าตั้ง)",
+        desc: "แผ่นข้าวกรอบร่วน ราดหน้ากะทิหมูสับถั่วลิสง หอมมัน",
+        ingredients: ["แผ่นข้าวตังทอด", "หมูสับ/กุ้งสับ", "กะทิ", "ถั่วลิสงคั่วบด", "รากผักชี/กระเทียม/พริกไทย"],
+        steps: ["ผัดสามเกลอให้หอม ใส่กะทิ", "ใส่หมูสับ กุ้งสับ ปรุงรสหวานเค็ม", "ใส่ถั่วลิสง เคี่ยวให้ข้นพอดี", "ทานคู่ข้าวตังทอด"],
+        type: "Appetizer",
+        difficulty: "Medium"
+    },
+    {
+        id: 21,
+        name: "เพลิงนิล (ข้าวเหนียวดำเปียก)",
+        desc: "ข้าวเหนียวดำนุ่มหนึบ ราดกะทิขาวตัดสี สวยงามดั่งเวทมนตร์",
+        ingredients: ["ข้าวเหนียวดำ", "น้ำตาลทราย", "เผือกหั่นเต๋า", "หัวกะทิเค็ม"],
+        steps: ["ต้มข้าวเหนียวดำจนสุกบาน ใส่เผือก", "ใส่น้ำตาล คนให้เข้ากัน", "ราดหน้าด้วยหัวกะทิเค็มมัน"],
+        type: "Dessert",
+        difficulty: "Easy"
+    },
+    {
+        id: 22,
+        name: "ม้วนคัมภีร์ (ก๋วยเตี๋ยวลุยสวน)",
+        desc: "เส้นใหญ่อันบางเบา ห่อหุ้มผักสดและสมุนไพร พร้อมน้ำจิ้มรสเด็ด",
+        ingredients: ["ก๋วยเตี๋ยวเส้นใหญ่", "หมูสับ/หมูยอ", "ผักสลัด/โหระพา/สะระแหน่", "น้ำจิ้มซีฟู้ด"],
+        steps: ["นึ่งเส้นให้พอนุ่ม", "วางผักและเนื้อสัตว์บนเส้น ม้วนให้แน่น", "หั่นพอดีคำ ราดน้ำจิ้ม"],
+        type: "Appetizer",
+        difficulty: "Medium"
+    },
+    {
+        id: 23,
+        name: "ผลึกน้ำแข็ง (สละลอยแก้ว)",
+        desc: "ผลไม้รสเปรี้ยวอมหวาน ในน้ำเชื่อมเกล็ดน้ำแข็ง เย็นชื่นใจ",
+        ingredients: ["สละคว้านเม็ด", "น้ำตาลทราย", "เกลือป่น", "น้ำแข็งทุบ"],
+        steps: ["คว้านเม็ดสละ แช่น้ำเกลือ", "ต้มน้ำเชื่อม ใส่สละลงไปลวกพอสุก", "แช่เย็นจนเป็นเกล็ดน้ำแข็งพร้อมเสิร์ฟ"],
+        type: "Dessert",
+        difficulty: "Medium"
+    },
+    {
+        id: 24,
+        name: "ทองแท่ง (กล้วยบวชชี)",
+        desc: "กล้วยน้ำว้าเนื้อหนึบ ต้มในน้ำกะทิหวานมัน กลมกล่อม",
+        ingredients: ["กล้วยน้ำว้าห่าม", "หางกะทิ/หัวกะทิ", "น้ำตาลมะพร้าว", "เกลือ"],
+        steps: ["ต้มกล้วยทั้งเปลือกให้สุก ปอกเปลือกหั่นชิ้น", "ต้มหางกะทิ ใส่น้ำตาล เกลือ", "ใส่กล้วย พอเดือดเติมหัวกะทิ ยกลง"],
+        type: "Dessert",
+        difficulty: "Easy"
+    },
+    {
+        id: 25,
+        name: "ยำนางพราย (ยำวุ้นเส้นโบราณ)",
+        desc: "วุ้นเส้นเหนียวนุ่ม คลุกเคล้าเครื่องยำ ครบรส เผ็ด เปรี้ยว เค็ม หวาน",
+        ingredients: ["วุ้นเส้น", "หมูสับรวน", "กุ้งแห้งทอด", "ถั่วลิสง", "พริกขี้หนู/มะนาว/น้ำปลา"],
+        steps: ["ลวกวุ้นเส้น", "ผสมน้ำยำ (พริก มะนาว น้ำปลา น้ำตาล)", "คลุกเส้นกับหมูสับและน้ำยำ", "โรยกุ้งแห้ง ถั่วลิสง ผักชี"],
+        type: "Main Dish",
+        difficulty: "Easy"
+    }
+];
+
+// --- Components ---
+
+const Header = () => (
+    <div className="text-center py-10 px-4 bg-gradient-to-b from-red-900 to-[#0f0505] border-b-4 border-yellow-600 shadow-lg shadow-red-900/50 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/black-scales.png')]"></div>
+        <h1 className="text-4xl md:text-6xl text-yellow-500 font-bold font-fantasy gold-glow mb-2 relative z-10">
+            The Gilded Grimoire
+        </h1>
+        <p className="text-red-200 text-lg md:text-xl font-light italic relative z-10 font-thai">
+            "ตำราอาหารทองคำแห่งรสชาติ: คัมภีร์ลับฉบับครัวเวทมนตร์"
+        </p>
+        <div className="w-24 h-1 bg-yellow-500 mx-auto mt-4 rounded-full shadow-[0_0_10px_#ffd700]"></div>
+    </div>
+);
+
+const MenuCard = ({ recipe, onClick }) => (
+    <div 
+        onClick={() => onClick(recipe)}
+        className="bg-red-950/80 border-2 border-yellow-700 rounded-xl p-4 cursor-pointer transform transition-all duration-300 hover:scale-105 hover:bg-red-900 card-hover relative overflow-hidden group h-full flex flex-col justify-between"
+    >
+        <div>
+            <div className="absolute top-0 right-0 p-2 opacity-50">
+               {recipe.type === "Dessert" ? <Candy className="text-yellow-400" /> : 
+                recipe.type === "Soup" ? <Soup className="text-yellow-400" /> :
+                <Utensils className="text-yellow-400" />}
+            </div>
+            <h3 className="text-xl font-bold text-yellow-400 mb-2 font-fantasy pr-6 leading-tight">{recipe.name}</h3>
+            <p className="text-red-200 text-sm line-clamp-2 mb-4 font-thai">{recipe.desc}</p>
+        </div>
+        
+        <div className="flex justify-between items-center text-xs text-yellow-600/80 font-semibold uppercase tracking-wider">
+            <span>{recipe.type}</span>
+            <span className={`px-2 py-0.5 rounded ${recipe.difficulty === 'Hard' ? 'bg-red-900 text-red-300 border border-red-700' : 'bg-green-900 text-green-300 border border-green-700'}`}>
+                {recipe.difficulty}
+            </span>
+        </div>
+    </div>
+);
+
+const Modal = ({ recipe, onClose }) => {
+    if (!recipe) return null;
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in" onClick={onClose}>
+            <div 
+                className="bg-[#1a0505] border-4 border-yellow-600 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto relative shadow-[0_0_50px_rgba(255,215,0,0.2)]"
+                onClick={e => e.stopPropagation()}
+            >
+                {/* Modal Header */}
+                <div className="bg-gradient-to-r from-red-900 to-red-950 p-6 border-b-2 border-yellow-600/50 sticky top-0 z-10">
+                    <h2 className="text-2xl md:text-3xl text-yellow-400 font-bold font-fantasy gold-glow pr-8">{recipe.name}</h2>
+                    <p className="text-red-200 italic mt-1 font-thai">{recipe.desc}</p>
+                    <button 
+                        onClick={onClose}
+                        className="absolute top-4 right-4 text-yellow-600 hover:text-yellow-300 transition-colors bg-red-950/50 rounded-full p-1"
+                    >
+                        <X size={24} />
+                    </button>
+                </div>
+
+                {/* Modal Content */}
+                <div className="p-6 space-y-6 font-thai">
+                    
+                    {/* Meta Data */}
+                    <div className="flex gap-4 mb-4">
+                        <div className="flex items-center gap-2 text-yellow-500 bg-red-900/30 px-3 py-1 rounded-full border border-yellow-700/30">
+                            <span className="text-sm font-semibold">ประเภท: {recipe.type}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-yellow-500 bg-red-900/30 px-3 py-1 rounded-full border border-yellow-700/30">
+                            <span className="text-sm font-semibold">ระดับ: {recipe.difficulty}</span>
+                        </div>
+                    </div>
+
+                    {/* Ingredients */}
+                    <div>
+                        <h3 className="text-xl text-yellow-500 font-bold mb-3 border-b border-yellow-800/50 pb-2 inline-block">
+                            วัตถุดิบแห่งเวทมนตร์ (Ingredients)
+                        </h3>
+                        <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            {recipe.ingredients.map((ing, idx) => (
+                                <li key={idx} className="flex items-center text-red-100">
+                                    <span className="w-2 h-2 bg-yellow-600 rounded-full mr-2 flex-shrink-0"></span>
+                                    {ing}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    {/* Instructions */}
+                    <div>
+                        <h3 className="text-xl text-yellow-500 font-bold mb-3 border-b border-yellow-800/50 pb-2 inline-block">
+                            ร่ายคาถาปรุงรส (Instructions)
+                        </h3>
+                        <div className="space-y-4">
+                            {recipe.steps.map((step, idx) => (
+                                <div key={idx} className="flex gap-4">
+                                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-red-900 border border-yellow-600 flex items-center justify-center text-yellow-400 font-bold">
+                                        {idx + 1}
+                                    </div>
+                                    <p className="text-red-100 mt-1">{step}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Footer Decoration */}
+                <div className="p-4 bg-red-950/50 text-center border-t border-yellow-900">
+                    <span className="text-yellow-700 text-xs tracking-[0.2em] font-fantasy">THE GILDED GRIMOIRE</span>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default function App() {
+    const [selectedRecipe, setSelectedRecipe] = useState(null);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [displayRecipes, setDisplayRecipes] = useState(recipesData);
+
+    useEffect(() => {
+        const filtered = recipesData.filter(r => 
+            r.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+            r.type.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+        setDisplayRecipes(filtered);
+    }, [searchTerm]);
+
+    const handleRandom = () => {
+        const random = recipesData[Math.floor(Math.random() * recipesData.length)];
+        setSelectedRecipe(random);
+    };
+
+    return (
+        <div className="min-h-screen pb-12 bg-[#0f0505] text-red-50">
+            <style jsx global>{`
+                @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Sarabun:wght@300;400;600&display=swap');
+                
+                body {
+                    background-color: #0f0505;
+                }
+                .font-fantasy {
+                    font-family: 'Cinzel', serif;
+                }
+                .font-thai {
+                    font-family: 'Sarabun', sans-serif;
+                }
+                ::-webkit-scrollbar {
+                    width: 8px;
+                }
+                ::-webkit-scrollbar-track {
+                    background: #2a0a0a;
+                }
+                ::-webkit-scrollbar-thumb {
+                    background: #b48e43;
+                    border-radius: 4px;
+                }
+                ::-webkit-scrollbar-thumb:hover {
+                    background: #d4af37;
+                }
+                .gold-glow {
+                    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+                }
+                .card-hover:hover {
+                    box-shadow: 0 0 20px rgba(180, 142, 67, 0.3);
+                    border-color: #ffd700;
+                }
+                @keyframes fade-in {
+                    from { opacity: 0; }
+                    to { opacity: 1; }
+                }
+                .animate-fade-in {
+                    animation: fade-in 0.2s ease-out;
+                }
+            `}</style>
+            
+            <Header />
+
+            {/* Controls */}
+            <div className="container mx-auto px-4 mt-8 mb-8 flex flex-col md:flex-row gap-4 justify-center items-center">
+                <div className="relative w-full md:w-96">
+                    <input 
+                        type="text" 
+                        placeholder="ค้นหาเมนูอาหาร..." 
+                        className="w-full bg-red-950/50 border border-yellow-700 text-yellow-200 px-4 py-2 pl-10 rounded-lg focus:outline-none focus:border-yellow-400 focus:shadow-[0_0_15px_rgba(255,215,0,0.3)] placeholder-red-400/50 font-thai"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                    <div className="absolute left-3 top-2.5 text-yellow-700">
+                        <Search size={20} />
+                    </div>
+                </div>
+                
+                <button 
+                    onClick={handleRandom}
+                    className="bg-gradient-to-r from-yellow-600 to-yellow-700 hover:from-yellow-500 hover:to-yellow-600 text-red-950 font-bold py-2 px-6 rounded-lg shadow-lg transform active:scale-95 transition-all flex items-center gap-2 border border-yellow-400 font-thai"
+                >
+                    <Sparkles size={20} />
+                    สุ่มเมนูเวทมนตร์
+                </button>
+            </div>
+
+            {/* Grid */}
+            <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {displayRecipes.map(recipe => (
+                    <MenuCard 
+                        key={recipe.id} 
+                        recipe={recipe} 
+                        onClick={setSelectedRecipe} 
+                    />
+                ))}
+            </div>
+
+            {displayRecipes.length === 0 && (
+                <div className="text-center text-red-400 mt-12 italic font-thai">
+                    ไม่พบตำราอาหารที่คุณค้นหา... ลองใช้คำอื่นดูสิ
+                </div>
+            )}
+
+            <Modal 
+                recipe={selectedRecipe} 
+                onClose={() => setSelectedRecipe(null)} 
+            />
+        </div>
+    );
+}
